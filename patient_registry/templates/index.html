@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+
+{% block title %}
+Patient Registry
+{% endblock title %}
+
+{% block content %}
+<div class="container" style="margin-top: 20px;">
+    <h1>Patient Vitals Dashboard</h1>
+    <hr>
+
+    <!-- Simple Form (No JavaScript) -->
+    <div style="background-color: #f8f9fa; padding: 20px; border-radius: 5px;">
+        <h3>Add Patient Vitals</h3>
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="form-group">
+                <label>Patient ID:</label>
+                {{ form.p_id }}
+            </div>
+            
+            <div class="form-group">
+                <label>Height (cm):</label>
+                {{ form.height }}
+            </div>
+
+            <div class="form-group">
+                <label>Weight (kg):</label>
+                {{ form.weight }}
+            </div>
+
+            <div class="form-group">
+                <label>Systolic BP:</label>
+                {{ form.systolic_bp }}
+            </div>
+
+            <div class="form-group">
+                <label>Diastolic BP:</label>
+                {{ form.diastolic_bp }}
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Record</button>
+        </form>
+    </div>
+
+    <br><br>
+
+    <!-- Registry List -->
+    <h3>Patient List</h3>
+    
+    <!-- Search Form -->
+    <form method="GET" action="" style="margin-bottom: 20px;">
+        <input type="text" name="search" class="form-control" placeholder="Search by ID..." style="display: inline-block; width: 70%;">
+        <button type="submit" class="btn btn-secondary">Search</button>
+    </form>
+    
+    <!-- Filter Links (Reloads page) -->
+    <div>
+        <strong>Filter: </strong>
+        <a href="?category=All" class="btn btn-sm btn-secondary">All</a>
+        <a href="?category=Normal" class="btn btn-sm btn-success">Normal</a>
+        <a href="?category=Overweight" class="btn btn-sm btn-warning">Overweight</a>
+        <a href="?category=Obese" class="btn btn-sm btn-danger">Obese</a>
+    </div>
+
+    <br>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>BMI</th>
+                <th>BP</th>
+                <th>Status</th>
+                <th>Date</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for obs in observations %}
+            <tr>
+                <td>{{ obs.p_id }}</td>
+                <td>{{ obs.bmi }}</td>
+                <td>{{ obs.systolic_bp }}/{{ obs.diastolic_bp }}</td>
+                <td>
+                    {% if obs.risk_category == 'Normal' %}
+                        <span class="badge badge-success">Normal</span>
+                    {% elif obs.risk_category == 'Overweight' %}
+                        <span class="badge badge-warning">Overweight</span>
+                    {% elif obs.risk_category == 'Obese' %}
+                        <span class="badge badge-danger">Obese</span>
+                    {% else %}
+                        <span class="badge badge-info">{{ obs.risk_category }}</span>
+                    {% endif %}
+
+                    {% if obs.high_risk %}
+                        <span style="color: red; font-weight: bold;"> (Hypertension)</span>
+                    {% endif %}
+                </td>
+                <td>{{ obs.created_at|date:"Y-m-d" }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" style="text-align: center;">No patients found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+</div>
+{% endblock content %}
